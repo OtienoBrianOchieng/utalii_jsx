@@ -706,10 +706,21 @@ const MapView = ({ destinations = [], height = '100%', center = [-1.2864, 36.817
   }, [route.distance, speed, route.progress]);
 
   const coveredCoords = useMemo(() => {
-    if (route.coords.length === 0 || route.progress === 0) return [];
-    const index = Math.floor((route.progress / 100) * route.coords.length);
-    return route.coords.slice(0, Math.max(1, index));
+    if (route.coords.length === 0) return [];
+    if (route.progress <= 0) return [route.coords[0]];
+    if (route.progress >= 100) return route.coords;
+
+    // Convert progress percentage to a floating-point index along the array
+    const totalSegments = route.coords.length - 1;
+    const progressIndex = (route.progress / 100) * totalSegments;
+    
+    // Use Math.ceil to always include the segment the vehicle is currently on
+    const endIndex = Math.ceil(progressIndex);
+    
+    // Return all coordinates up to and including the current segment end
+    return route.coords.slice(0, endIndex + 1);
   }, [route.coords, route.progress]);
+
 
   // Debounced localStorage persistence
   useEffect(() => {
