@@ -7,8 +7,12 @@ import HotelCard from '../components/HotelCard';
 import MapView from '../components/MapView';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
-import { FaStar, FaMapMarkerAlt, FaClock, FaDollarSign, FaGlobe, FaVideo } from 'react-icons/fa';
+import { 
+  FaStar, FaMapMarkerAlt, FaClock, FaDollarSign, FaGlobe, FaVideo, 
+  FaChevronRight, FaInfoCircle, FaCalendarAlt 
+} from 'react-icons/fa';
 import { GiKenya } from 'react-icons/gi';
+import { MdAccessTime, MdAttachMoney, MdLocationOn } from 'react-icons/md';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -42,7 +46,7 @@ const DestinationDetailPage = () => {
     try {
       await destinationsAPI.addReview(id, reviewData);
       toast.success('Review submitted successfully!');
-      fetchDestination(); // Refresh to show new review
+      fetchDestination();
     } catch (error) {
       toast.error(error.response?.data?.error || 'Failed to submit review');
     }
@@ -73,7 +77,7 @@ const DestinationDetailPage = () => {
   return (
     <div className="animate-fade-in">
       {/* Hero Section with Image Gallery */}
-      <section className="relative h-[500px] bg-gray-900">
+      <section className="relative h-[450px] bg-gray-900">
         <Swiper
           navigation
           pagination={{ clickable: true }}
@@ -160,91 +164,97 @@ const DestinationDetailPage = () => {
       <section className="py-8">
         <div className="container-custom">
           {activeTab === 'overview' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Main Content */}
-              <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* LEFT SIDE - MAP (50% width, full height) */}
+              <div className="lg:sticky lg:top-24 self-start">
+                <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+                  <div className="bg-gradient-to-r from-primary-600 to-primary-500 px-4 py-3">
+                    <h3 className="font-semibold text-white flex items-center gap-2">
+                      <MdLocationOn className="text-xl" />
+                      Location Map
+                    </h3>
+                    <p className="text-xs text-white/80 mt-0.5">Interactive map showing exact location</p>
+                  </div>
+                  <div className="h-[500px] lg:h-[600px] w-full">
+                    <MapView
+                      destinations={[destination]}
+                      center={[destination.latitude, destination.longitude]}
+                      zoom={13}
+                      height="100%"
+                    />
+                  </div>
+                  <div className="bg-gray-50 px-4 py-3 border-t">
+                    <p className="text-xs text-gray-500 flex items-center gap-2">
+                      <FaMapMarkerAlt className="text-primary-500" />
+                      Coordinates: {destination.latitude.toFixed(6)}, {destination.longitude.toFixed(6)}
+                    </p>
+                    <button 
+                      onClick={() => window.open(`https://www.google.com/maps/dir//${destination.latitude},${destination.longitude}`, '_blank')}
+                      className="mt-2 text-xs text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                    >
+                      Get Directions <FaChevronRight size={10} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT SIDE - Description, Videos & Essential Info (50% width) */}
+              <div className="space-y-6">
                 {/* Description */}
-                <div className="bg-white p-6 rounded-lg shadow-sm">
-                  <h2 className="text-2xl font-semibold mb-4">About {destination.name}</h2>
+                <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-1 h-6 bg-primary-500 rounded-full"></div>
+                    <h2 className="text-2xl font-semibold text-gray-900">About {destination.name}</h2>
+                  </div>
                   <p className="text-gray-700 leading-relaxed whitespace-pre-line">
                     {destination.description}
                   </p>
                 </div>
 
-                {/* Videos */}
-                {destination.videos?.length > 0 && (
-                  <div className="bg-white p-6 rounded-lg shadow-sm">
-                    <h2 className="text-2xl font-semibold mb-4">Videos</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {destination.videos.map(video => (
-                        <a
-                          key={video.id}
-                          href={`https://youtube.com/watch?v=${video.youtube_id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group relative block rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow"
-                        >
-                          <img
-                            src={video.thumbnail}
-                            alt={video.title}
-                            className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                          <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <FaVideo className="text-white text-4xl" />
-                          </div>
-                          <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black to-transparent">
-                            <p className="text-white text-sm font-medium">{video.title}</p>
-                          </div>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Sidebar */}
-              <div className="space-y-6">
-                {/* Info Cards */}
-                <div className="bg-white p-6 rounded-lg shadow-sm space-y-4">
-                  <h3 className="font-semibold text-lg">Essential Information</h3>
+                {/* Essential Information Grid */}
+                <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                  <h3 className="font-semibold text-lg text-gray-900 mb-4 flex items-center gap-2">
+                    <FaInfoCircle className="text-primary-500" />
+                    Essential Information
+                  </h3>
                   
-                  <div className="space-y-3">
-                    <div className="flex items-start">
-                      <FaClock className="text-primary-600 mt-1 mr-3 flex-shrink-0" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                      <MdAccessTime className="text-primary-500 text-xl mt-0.5" />
                       <div>
-                        <span className="text-sm text-gray-500 block">Best Time to Visit</span>
-                        <span className="font-medium">{destination.best_time_to_visit}</span>
+                        <p className="text-xs text-gray-500">Best Time to Visit</p>
+                        <p className="font-medium text-gray-800 text-sm">{destination.best_time_to_visit}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-start">
-                      <FaDollarSign className="text-primary-600 mt-1 mr-3 flex-shrink-0" />
+                    <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                      <MdAttachMoney className="text-primary-500 text-xl mt-0.5" />
                       <div>
-                        <span className="text-sm text-gray-500 block">Entry Fee</span>
-                        <span className="font-medium">{destination.entry_fee}</span>
+                        <p className="text-xs text-gray-500">Entry Fee</p>
+                        <p className="font-medium text-gray-800 text-sm">{destination.entry_fee}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-start">
-                      <FaClock className="text-primary-600 mt-1 mr-3 flex-shrink-0" />
+                    <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                      <FaClock className="text-primary-500 text-xl mt-0.5" />
                       <div>
-                        <span className="text-sm text-gray-500 block">Opening Hours</span>
-                        <span className="font-medium">{destination.opening_hours}</span>
+                        <p className="text-xs text-gray-500">Opening Hours</p>
+                        <p className="font-medium text-gray-800 text-sm">{destination.opening_hours}</p>
                       </div>
                     </div>
 
                     {destination.website && (
-                      <div className="flex items-start">
-                        <FaGlobe className="text-primary-600 mt-1 mr-3 flex-shrink-0" />
+                      <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                        <FaGlobe className="text-primary-500 text-xl mt-0.5" />
                         <div>
-                          <span className="text-sm text-gray-500 block">Website</span>
+                          <p className="text-xs text-gray-500">Official Website</p>
                           <a
                             href={destination.website}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary-600 hover:underline font-medium"
+                            className="font-medium text-primary-600 hover:underline text-sm"
                           >
-                            Visit Official Site
+                            Visit Site
                           </a>
                         </div>
                       </div>
@@ -252,16 +262,59 @@ const DestinationDetailPage = () => {
                   </div>
                 </div>
 
-                {/* Map */}
-                <div className="bg-white p-6 rounded-lg shadow-sm">
-                  <h3 className="font-semibold text-lg mb-3">Location</h3>
-                  <div className="h-64 rounded-lg overflow-hidden">
-                    <MapView
-                      destinations={[destination]}
-                      center={[destination.latitude, destination.longitude]}
-                      zoom={10}
-                      height="100%"
-                    />
+                {/* Videos Section */}
+                {destination.videos?.length > 0 && (
+                  <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <h3 className="font-semibold text-lg text-gray-900 mb-4 flex items-center gap-2">
+                      <FaVideo className="text-primary-500" />
+                      Featured Videos ({destination.videos.length})
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {destination.videos.map(video => (
+                        <a
+                          key={video.id}
+                          href={`https://youtube.com/watch?v=${video.youtube_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group relative block rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300"
+                        >
+                          <img
+                            src={video.thumbnail}
+                            alt={video.title}
+                            className="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                              <FaVideo className="text-white text-lg" />
+                            </div>
+                          </div>
+                          <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black to-transparent">
+                            <p className="text-white text-xs font-medium truncate">{video.title}</p>
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Additional Tips (if any) */}
+                <div className="bg-gradient-to-r from-primary-50 to-yellow-50 rounded-xl p-5 border border-primary-100">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <GiKenya className="text-primary-600 text-lg" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-800 text-sm">Travel Tip</h4>
+                      <p className="text-xs text-gray-600 mt-1">
+                        {destination.category === 'National Park' 
+                          ? 'Book safari tours in advance during peak season (July-October). Bring binoculars and a good camera!'
+                          : destination.category === 'Beach'
+                          ? 'Don\'t forget sunscreen and a hat. Best time for swimming is during low tide.'
+                          : destination.category === 'Mountain'
+                          ? 'Acclimatize properly before climbing. Hire a local guide for safety.'
+                          : 'Visit early morning or late afternoon to avoid crowds and get the best photos.'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
