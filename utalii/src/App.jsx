@@ -1,43 +1,46 @@
 // src/App.jsx
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
+// Components
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import MapView from './components/MapView';
+
 // Pages
-import MapView from './components/MapView';  // ← Import MapView directly
 import DestinationsPage from './pages/DestinationsPage';
 import DestinationDetailPage from './pages/DestinationDetailPage';
 import HotelDetailPage from './pages/HotelDetailPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import BookingConfirmationPage from './pages/BookingConfirmationPage';
+import AdminDashboard from './pages/AdminDashboard';
 
-// Components
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+// Context
+import { useAuth } from './context/AuthContext';
 
-function App() {
-  return (
-    <HelmetProvider>
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <main className="flex-grow">
-          <Routes>
-            {/* Make MapView the default page */}
-            <Route path="/" element={<MapViewWithData />} />
-            <Route path="/destinations" element={<DestinationsPage />} />
-            <Route path="/destinations/:id" element={<DestinationDetailPage />} />
-            <Route path="/hotels/:id" element={<HotelDetailPage />} />
-            <Route path="/bookings" element={<MyBookingsPage />} />
-            <Route path="/booking-confirmation/:id" element={<BookingConfirmationPage />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
-    </HelmetProvider>
-  );
-}
+// ============================================================================
+// PROTECTED ROUTE COMPONENT
+// ============================================================================
+const ProtectedRoute = ({ children, requireAdmin = false }) => {
+  const { user, token } = useAuth();
+  
+  // Not authenticated
+  if (!token || !user) {
+    return <Navigate to="/" replace />;
+  }
+  
+  // Needs admin but user is not admin
+  if (requireAdmin && user.user_type !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
+};
 
-// Wrapper component to fetch destinations for the map
+// ============================================================================
+// MAP VIEW WITH DATA COMPONENT
+// ============================================================================
 const MapViewWithData = () => {
   const [destinations, setDestinations] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -80,5 +83,62 @@ const MapViewWithData = () => {
     </div>
   );
 };
+
+// ============================================================================
+// MAIN APP COMPONENT
+// ============================================================================
+function App() {
+  return (
+    <HelmetProvider>
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        
+        <main className="flex-grow">
+          <Routes>
+            {/* Public Routes - No Authentication Required */}
+            <Route path="/" element={<MapViewWithData />} />
+            <Route path="/destinations" element={<DestinationsPage />} />
+            <Route path="/destinations/:id" element={<DestinationDetailPage />} />
+            <Route path="/hotels/:id" element={<HotelDetailPage />} />
+            
+            {/* Protected Routes - Authentication Required */}
+            <Route 
+              path="/bookings" 
+              element={
+                <ProtectedRoute>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/booking-confirmation/:id" 
+              element={
+                <ProtectedRoute>
+                  <BookingConfirmationPage />
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Admin Only Routes */}
+            <Route 
+              path="/admin" 
+              element={
+                <ProtectedRoute requireAdmin={true}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* 404 Fallback Route */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        
+        <Footer />
+      </div>
+    </HelmetProvider>
+  );
+}
 
 export default App;

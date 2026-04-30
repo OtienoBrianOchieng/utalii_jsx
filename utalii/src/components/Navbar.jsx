@@ -8,19 +8,33 @@ import {
   FaUser, FaSignOutAlt, FaBookmark, FaHome, 
   FaMapMarkedAlt, FaHotel, FaCompass, FaGlobe,
   FaBars, FaTimes, FaUserCircle, FaHeart, 
-  FaCog, FaQuestionCircle, FaWhatsapp
+  FaCog, FaQuestionCircle, FaWhatsapp, FaShieldAlt
 } from 'react-icons/fa';
 import { GiKenya } from 'react-icons/gi';
 
 const Navbar = () => {
+  // Hooks
   const { user, logout, requireAuth, setShowLoginModal, setShowRegisterModal } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  
+  // State
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  // Handle scroll effect
+  // Effects
   useEffect(() => {
+    // Check if user is admin
+    if (user && user.user_type === 'admin') {
+      setIsAdmin(true);
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    // Handle scroll effect
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
@@ -28,14 +42,22 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close menu when route changes
   useEffect(() => {
+    // Close menu when route changes
     setIsMenuOpen(false);
   }, [location]);
 
+  // Handlers
   const handleBookingsClick = () => {
     if (requireAuth()) {
       navigate('/bookings');
+      setIsMenuOpen(false);
+    }
+  };
+
+  const handleAdminClick = () => {
+    if (requireAuth() && isAdmin) {
+      navigate('/admin');
       setIsMenuOpen(false);
     }
   };
@@ -48,16 +70,15 @@ const Navbar = () => {
     window.open('https://wa.me/254746022125', '_blank');
   };
 
-  // Navigation items with icons
+  // Data
   const navItems = [
     { path: '/', label: 'Home', icon: <FaHome className="text-lg" /> },
     { path: '/destinations', label: 'Destinations', icon: <FaMapMarkedAlt className="text-lg" /> },
-    // { path: '/hotels', label: 'Hotels', icon: <FaHotel className="text-lg" />, comingSoon: true },
   ];
 
   return (
     <>
-      {/* Main Navbar - Dark Gradient Background */}
+      {/* Main Navbar */}
       <nav className={`fixed top-0 left-0 right-0 z-[1000] transition-all duration-300 ${
         scrolled 
           ? 'bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 shadow-2xl' 
@@ -65,7 +86,7 @@ const Navbar = () => {
       }`}>
         <div className="container-custom">
           <div className="flex justify-between items-center h-16">
-            {/* Logo with Animation */}
+            {/* Logo */}
             <Link 
               to="/" 
               className="flex items-center space-x-2 group"
@@ -93,16 +114,11 @@ const Navbar = () => {
                     location.pathname === item.path
                       ? 'text-yellow-500 bg-white/10'
                       : 'text-gray-300 hover:text-yellow-500 hover:bg-white/5'
-                  } ${item.comingSoon ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  onClick={item.comingSoon ? (e) => e.preventDefault() : handleNavClick}
+                  }`}
+                  onClick={handleNavClick}
                 >
                   {item.icon}
                   <span>{item.label}</span>
-                  {item.comingSoon && (
-                    <span className="absolute -top-2 -right-2 text-[8px] bg-gray-600 text-white px-1 rounded-full">
-                      Soon
-                    </span>
-                  )}
                 </Link>
               ))}
             </div>
@@ -111,20 +127,38 @@ const Navbar = () => {
             <div className="hidden lg:flex items-center space-x-4">
               {user ? (
                 <div className="flex items-center space-x-4">
-                  <button
-                    onClick={handleBookingsClick}
-                    className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition text-gray-300 hover:text-yellow-500"
-                  >
-                    <FaBookmark className="text-yellow-500" />
-                    <span className="text-sm">Bookings</span>
-                  </button>
+                  {/* Admin Dashboard Link */}
+                  {isAdmin && (
+                    <button
+                      onClick={handleAdminClick}
+                      className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition text-purple-400 hover:text-purple-300"
+                    >
+                      <FaShieldAlt className="text-purple-400" />
+                      <span className="text-sm font-medium">Admin</span>
+                    </button>
+                  )}
                   
+                  {/* Bookings Link */}
+                  {!isAdmin && (
+                    <button
+                      onClick={handleBookingsClick}
+                      className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition text-gray-300 hover:text-yellow-500"
+                    >
+                      <FaBookmark className="text-yellow-500" />
+                      <span className="text-sm">Bookings</span>
+                    </button>
+                  )}
+                  
+                  
+                  {/* User Dropdown */}
                   <div className="relative group">
                     <button className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center text-white font-bold">
                         {user.full_name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="text-sm font-medium text-gray-300">{user.full_name.split(' ')[0]}</span>
+                      <span className="text-sm font-medium text-gray-300">
+                        {user.full_name.split(' ')[0]}
+                      </span>
                     </button>
                     
                     {/* Dropdown Menu */}
@@ -134,6 +168,19 @@ const Navbar = () => {
                           <p className="text-sm font-medium text-white">{user.full_name}</p>
                           <p className="text-xs text-gray-400">{user.email}</p>
                         </div>
+                        
+                        {/* Admin link in dropdown */}
+                        {isAdmin && (
+                          <Link
+                            to="/admin"
+                            className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-700 transition text-purple-400 hover:text-purple-300"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            <FaShieldAlt className="text-purple-400" />
+                            <span className="text-sm">Admin Dashboard</span>
+                          </Link>
+                        )}
+                        
                         <Link
                           to="/profile"
                           className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-700 transition text-gray-300 hover:text-white"
@@ -141,6 +188,7 @@ const Navbar = () => {
                           <FaUserCircle className="text-gray-400" />
                           <span className="text-sm">My Profile</span>
                         </Link>
+                        
                         <Link
                           to="/saved"
                           className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-700 transition text-gray-300 hover:text-white"
@@ -148,6 +196,7 @@ const Navbar = () => {
                           <FaHeart className="text-gray-400" />
                           <span className="text-sm">Saved Places</span>
                         </Link>
+                        
                         <button
                           onClick={logout}
                           className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-red-900/50 text-red-400 hover:text-red-300 transition mt-1 border-t border-gray-700"
@@ -177,7 +226,7 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Mobile Menu Button - Animated */}
+            {/* Mobile Menu Button */}
             <button
               className="lg:hidden relative w-10 h-10 rounded-lg hover:bg-white/10 transition flex items-center justify-center"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -193,7 +242,7 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Slide-From-Right Mobile Menu */}
+      {/* Mobile Menu */}
       <div className={`fixed inset-0 z-[1001] lg:hidden transition-all duration-500 ease-out ${isMenuOpen ? 'visible' : 'invisible'}`}>
         {/* Backdrop */}
         <div 
@@ -203,7 +252,7 @@ const Navbar = () => {
           onClick={() => setIsMenuOpen(false)}
         />
         
-        {/* Menu Panel - Slides from RIGHT */}
+        {/* Menu Panel */}
         <div className={`absolute top-0 right-0 bottom-0 w-[85%] max-w-sm bg-gradient-to-b from-gray-900 to-gray-800 shadow-2xl transition-all duration-500 ease-out transform ${
           isMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}>
@@ -234,6 +283,11 @@ const Navbar = () => {
                 <div className="flex-1">
                   <p className="font-medium text-white">{user.full_name}</p>
                   <p className="text-xs text-gray-400">{user.email}</p>
+                  {isAdmin && (
+                    <p className="text-xs text-purple-400 mt-1 flex items-center gap-1">
+                      <FaShieldAlt size={10} /> Administrator
+                    </p>
+                  )}
                 </div>
               </div>
             ) : (
@@ -272,14 +326,11 @@ const Navbar = () => {
                     location.pathname === item.path
                       ? 'bg-yellow-500/10 text-yellow-500'
                       : 'text-gray-300 hover:bg-gray-700'
-                  } ${item.comingSoon ? 'opacity-50' : ''}`}
-                  onClick={item.comingSoon ? (e) => e.preventDefault() : handleNavClick}
+                  }`}
+                  onClick={handleNavClick}
                 >
                   <div className="w-8">{item.icon}</div>
                   <span className="flex-1 font-medium">{item.label}</span>
-                  {item.comingSoon && (
-                    <span className="text-[10px] bg-gray-700 text-gray-400 px-2 py-0.5 rounded-full">Soon</span>
-                  )}
                 </Link>
               ))}
               
@@ -290,10 +341,21 @@ const Navbar = () => {
                 <div className="w-8"><FaBookmark className="text-lg" /></div>
                 <span className="flex-1 font-medium">My Bookings</span>
               </button>
+              
+              {/* Admin Dashboard Link in Mobile Menu */}
+              {isAdmin && (
+                <button
+                  onClick={handleAdminClick}
+                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-purple-400 hover:bg-gray-700 transition"
+                >
+                  <div className="w-8"><FaShieldAlt className="text-lg" /></div>
+                  <span className="flex-1 font-medium">Admin Dashboard</span>
+                </button>
+              )}
             </div>
           </div>
           
-          {/* Footer Links - WhatsApp & Help */}
+          {/* Footer Links */}
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700 bg-gray-800">
             <div className="flex justify-around">
               <button
@@ -323,6 +385,7 @@ const Navbar = () => {
         </div>
       </div>
 
+      {/* Modals */}
       <LoginModal />
       <RegisterModal />
     </>
