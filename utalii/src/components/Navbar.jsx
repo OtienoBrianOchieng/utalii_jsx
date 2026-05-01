@@ -1,9 +1,7 @@
-// src/components/Navbar.jsx
+// src/components/Navbar.jsx - Update the login button to link to /login
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import LoginModal from './LoginModal';
-import RegisterModal from './RegisterModal';
 import { 
   FaUser, FaSignOutAlt, FaBookmark, FaHome, 
   FaMapMarkedAlt, FaHotel, FaCompass, FaGlobe,
@@ -14,7 +12,7 @@ import { GiKenya } from 'react-icons/gi';
 
 const Navbar = () => {
   // Hooks
-  const { user, logout, requireAuth, setShowLoginModal, setShowRegisterModal } = useAuth();
+  const { user, logout, requireAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   
@@ -25,7 +23,6 @@ const Navbar = () => {
 
   // Effects
   useEffect(() => {
-    // Check if user is admin
     if (user && user.user_type === 'admin') {
       setIsAdmin(true);
     } else {
@@ -34,7 +31,6 @@ const Navbar = () => {
   }, [user]);
 
   useEffect(() => {
-    // Handle scroll effect
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
@@ -43,7 +39,6 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    // Close menu when route changes
     setIsMenuOpen(false);
   }, [location]);
 
@@ -74,6 +69,7 @@ const Navbar = () => {
   const navItems = [
     { path: '/', label: 'Home', icon: <FaHome className="text-lg" /> },
     { path: '/destinations', label: 'Destinations', icon: <FaMapMarkedAlt className="text-lg" /> },
+    { path: '/tour-companies', label: 'Tour Companies', icon: <FaGlobe className="text-lg" /> },
   ];
 
   return (
@@ -149,7 +145,6 @@ const Navbar = () => {
                     </button>
                   )}
                   
-                  
                   {/* User Dropdown */}
                   <div className="relative group">
                     <button className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition">
@@ -169,7 +164,6 @@ const Navbar = () => {
                           <p className="text-xs text-gray-400">{user.email}</p>
                         </div>
                         
-                        {/* Admin link in dropdown */}
                         {isAdmin && (
                           <Link
                             to="/admin"
@@ -210,18 +204,18 @@ const Navbar = () => {
                 </div>
               ) : (
                 <div className="flex items-center space-x-3">
-                  <button
-                    onClick={() => setShowLoginModal(true)}
+                  <Link
+                    to="/login"
                     className="px-4 py-2 rounded-lg text-gray-300 hover:text-yellow-500 hover:bg-white/10 transition"
                   >
                     Login
-                  </button>
-                  <button
-                    onClick={() => setShowRegisterModal(true)}
+                  </Link>
+                  <Link
+                    to="/register"
                     className="px-5 py-2 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 text-gray-900 font-medium hover:shadow-lg transition-all duration-300"
                   >
                     Sign Up Free
-                  </button>
+                  </Link>
                 </div>
               )}
             </div>
@@ -244,7 +238,6 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       <div className={`fixed inset-0 z-[1001] lg:hidden transition-all duration-500 ease-out ${isMenuOpen ? 'visible' : 'invisible'}`}>
-        {/* Backdrop */}
         <div 
           className={`absolute inset-0 bg-black transition-opacity duration-500 ${
             isMenuOpen ? 'opacity-70' : 'opacity-0'
@@ -252,11 +245,9 @@ const Navbar = () => {
           onClick={() => setIsMenuOpen(false)}
         />
         
-        {/* Menu Panel */}
         <div className={`absolute top-0 right-0 bottom-0 w-[85%] max-w-sm bg-gradient-to-b from-gray-900 to-gray-800 shadow-2xl transition-all duration-500 ease-out transform ${
           isMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}>
-          {/* Menu Header */}
           <div className="p-6 border-b border-gray-700 bg-gradient-to-r from-gray-800 to-gray-900">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
@@ -274,7 +265,6 @@ const Navbar = () => {
               </button>
             </div>
             
-            {/* User Section */}
             {user ? (
               <div className="flex items-center space-x-3 p-3 bg-gray-800 rounded-xl border border-gray-700">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center text-white text-xl font-bold">
@@ -292,29 +282,24 @@ const Navbar = () => {
               </div>
             ) : (
               <div className="space-y-2">
-                <button
-                  onClick={() => {
-                    setShowLoginModal(true);
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full py-3 rounded-lg border-2 border-yellow-500 text-yellow-500 font-medium hover:bg-yellow-500/10 transition"
+                <Link
+                  to="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block w-full text-center py-3 rounded-lg border-2 border-yellow-500 text-yellow-500 font-medium hover:bg-yellow-500/10 transition"
                 >
                   Login
-                </button>
-                <button
-                  onClick={() => {
-                    setShowRegisterModal(true);
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full py-3 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 text-gray-900 font-medium hover:shadow-lg transition"
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block w-full text-center py-3 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 text-gray-900 font-medium hover:shadow-lg transition"
                 >
                   Sign Up Free
-                </button>
+                </Link>
               </div>
             )}
           </div>
           
-          {/* Navigation Links */}
           <div className="p-4">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Main Menu</p>
             <div className="space-y-1">
@@ -334,15 +319,16 @@ const Navbar = () => {
                 </Link>
               ))}
               
-              <button
-                onClick={handleBookingsClick}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition"
-              >
-                <div className="w-8"><FaBookmark className="text-lg" /></div>
-                <span className="flex-1 font-medium">My Bookings</span>
-              </button>
+              {user && !isAdmin && (
+                <button
+                  onClick={handleBookingsClick}
+                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition"
+                >
+                  <div className="w-8"><FaBookmark className="text-lg" /></div>
+                  <span className="flex-1 font-medium">My Bookings</span>
+                </button>
+              )}
               
-              {/* Admin Dashboard Link in Mobile Menu */}
               {isAdmin && (
                 <button
                   onClick={handleAdminClick}
@@ -355,7 +341,6 @@ const Navbar = () => {
             </div>
           </div>
           
-          {/* Footer Links */}
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700 bg-gray-800">
             <div className="flex justify-around">
               <button
@@ -384,10 +369,6 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-
-      {/* Modals */}
-      <LoginModal />
-      <RegisterModal />
     </>
   );
 };

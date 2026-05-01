@@ -15,6 +15,9 @@ import HotelDetailPage from './pages/HotelDetailPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import BookingConfirmationPage from './pages/BookingConfirmationPage';
 import AdminDashboard from './pages/AdminDashboard';
+import RegisterPage from './pages/RegisterPage';
+import LoginPage from './pages/LoginPage';
+import CompaniesPage from './pages/CompaniesPage';
 
 // Context
 import { useAuth } from './context/AuthContext';
@@ -100,6 +103,9 @@ function App() {
             <Route path="/destinations" element={<DestinationsPage />} />
             <Route path="/destinations/:id" element={<DestinationDetailPage />} />
             <Route path="/hotels/:id" element={<HotelDetailPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/tour-companies" element={<CompaniesPage />} />
             
             {/* Protected Routes - Authentication Required */}
             <Route 

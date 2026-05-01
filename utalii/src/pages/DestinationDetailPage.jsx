@@ -1088,7 +1088,7 @@ const DestinationDetailPage = () => {
 
       {/* Company Details Modal - Slide from right with Map Integration */}
       {showDetailsModal && selectedCompany && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed mt-20 inset-0 z-50">
           <div className="absolute inset-0 bg-black bg-opacity-50" onClick={() => setShowDetailsModal(false)}></div>
           
           <div className="absolute right-0 top-0 bottom-0 w-full md:w-1/2 bg-white shadow-2xl overflow-y-auto animate-slide-in-right">
@@ -1196,7 +1196,7 @@ const DestinationDetailPage = () => {
                   <div className="border rounded-lg p-4 bg-gray-50">
                     <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
                       <FaRoute className="text-primary-500" />
-                      Calculate Distance
+                      Estimate Budget
                     </h4>
                     
                     <div className="space-y-3">
@@ -1264,43 +1264,80 @@ const DestinationDetailPage = () => {
                           <p className="text-xs text-green-600 mt-1">Estimated travel time: {Math.round(distanceKm / 80)} hours</p>
                         </div>
                       )}
-
-                      {showRouteMap && routeCoordinates.length === 2 && (
-                        <div className="mt-3 h-48 rounded-lg overflow-hidden border">
-                          <MapView
-                            destinations={[]}
-                            center={mapCenter}
-                            zoom={7}
-                            height="100%"
-                          />
-                          <div className="text-center text-xs text-gray-500 py-1 bg-gray-50">
-                            Route from {startLocation} to {endLocation}
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </div>
 
                   {/* Price Breakdown */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="font-semibold text-gray-800 mb-2">Price Breakdown</h4>
-                    <div className="space-y-1 text-sm">
-                      <div className="flex justify-between"><span>Base Price ({calculatorInputs.numberOfPeople} pax):</span><span>{selectedCompany.currency} {priceBreakdown.basePrice.toLocaleString()}</span></div>
-                      {distanceKm > 0 && (
-                        <div className="flex justify-between"><span>Distance ({distanceKm} km):</span><span>{selectedCompany.currency} {priceBreakdown.distancePrice.toLocaleString()}</span></div>
-                      )}
-                      {appliedDiscount && (
-                        <div className="flex justify-between text-green-600">
-                          <span>Discount Applied ({appliedDiscount.name}):</span>
-                          <span>- {selectedCompany.currency} {priceBreakdown.discountAmount.toLocaleString()} ({priceBreakdown.discountPercentage}% OFF)</span>
-                        </div>
-                      )}
-                      <div className="border-t pt-2 mt-2 flex justify-between font-bold text-lg">
-                        <span>Total:</span>
-                        <span>{selectedCompany.currency} {priceBreakdown.finalPrice.toLocaleString()}</span>
-                      </div>
-                    </div>
-                  </div>
+{/* Price Breakdown */}
+<div className="bg-gray-50 rounded-lg p-4">
+  <h4 className="font-semibold text-gray-800 mb-2">Price Breakdown</h4>
+  <div className="space-y-2 text-sm">
+    <div className="flex justify-between items-center pb-2 border-b border-gray-200">
+      <span className="text-gray-600">Base Price ({calculatorInputs.numberOfPeople} pax):</span>
+      <span className="font-medium text-gray-800">{selectedCompany.currency} {priceBreakdown.basePrice.toLocaleString()}</span>
+    </div>
+    
+    {distanceKm > 0 && (
+      <div className="flex justify-between items-center">
+        <span className="text-gray-600">Distance ({distanceKm} km):</span>
+        <span className="font-medium text-gray-800">+ {selectedCompany.currency} {priceBreakdown.distancePrice.toLocaleString()}</span>
+      </div>
+    )}
+    
+    {/* Subtotal before discount */}
+    <div className="flex justify-between items-center pt-2">
+      <span className="text-gray-700 font-medium">Subtotal:</span>
+      <span className="font-semibold text-gray-800">{selectedCompany.currency} {(priceBreakdown.basePrice + priceBreakdown.distancePrice).toLocaleString()}</span>
+    </div>
+    
+    {/* Discount Section - Shows original vs discounted */}
+    {appliedDiscount && (
+      <>
+        <div className="bg-green-50 rounded-lg p-3 mt-2">
+          <div className="flex justify-between items-center text-green-700">
+            <span className="font-medium">Discount Applied:</span>
+            <span className="font-semibold">- {selectedCompany.currency} {priceBreakdown.discountAmount.toLocaleString()}</span>
+          </div>
+          <div className="flex justify-between items-center text-green-600 text-xs mt-1">
+            <span>{appliedDiscount.name}</span>
+            <span>({priceBreakdown.discountPercentage}% OFF)</span>
+          </div>
+          {appliedDiscount.discount_code && (
+            <div className="text-green-600 text-xs mt-1">
+              Code: <span className="font-mono">{appliedDiscount.discount_code}</span>
+            </div>
+          )}
+        </div>
+        
+        {/* Price comparison before/after discount */}
+        <div className="flex justify-between items-center pt-2">
+          <span className="text-gray-500 line-through">Original Price:</span>
+          <span className="text-gray-500 line-through">{selectedCompany.currency} {(priceBreakdown.basePrice + priceBreakdown.distancePrice).toLocaleString()}</span>
+        </div>
+      </>
+    )}
+    
+    {/* Final Price with highlight */}
+    <div className="border-t-2 border-primary-200 pt-3 mt-2">
+      <div className="flex justify-between items-center">
+        <span className="text-gray-800 font-bold text-base">Total Price:</span>
+        <div className="text-right">
+          {appliedDiscount && (
+            <div className="text-xs text-green-600 mb-1">You save {selectedCompany.currency} {priceBreakdown.discountAmount.toLocaleString()}!</div>
+          )}
+          <span className="text-2xl font-bold text-primary-600">
+            {selectedCompany.currency} {priceBreakdown.finalPrice.toLocaleString()}
+          </span>
+        </div>
+      </div>
+      {!appliedDiscount && priceBreakdown.discountPercentage === 0 && (
+        <p className="text-xs text-gray-500 mt-2 text-right">
+          * No discount applied. Check for available discount codes!
+        </p>
+      )}
+    </div>
+  </div>
+</div>
                 </div>
               </div>
 
